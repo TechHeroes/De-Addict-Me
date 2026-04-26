@@ -53,6 +53,7 @@ fun AppNav() {
                 onSessionActive = {
                     navController.navigate(Routes.ACTIVE) {
                         popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
                     }
                 },
             )
@@ -65,7 +66,12 @@ fun AppNav() {
         }
         composable(Routes.ACTIVE) {
             ActiveSessionScreen(onSessionEnded = {
-                navController.popBackStack(Routes.HOME, inclusive = false)
+                // Only pop if we are actually on the Active screen, to avoid
+                // double-popping if the state emits Idle multiple times or
+                // if there's a race during navigation.
+                if (navController.currentDestination?.route == Routes.ACTIVE) {
+                    navController.popBackStack(Routes.HOME, inclusive = false)
+                }
             })
         }
     }

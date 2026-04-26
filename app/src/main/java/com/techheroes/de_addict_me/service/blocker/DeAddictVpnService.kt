@@ -17,6 +17,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
@@ -51,6 +52,8 @@ class DeAddictVpnService : VpnService() {
     private var jammerJob: Job? = null
     private var tunnel: ParcelFileDescriptor? = null
 
+    private var isStopping = false
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         Log.d(TAG, "onStartCommand action=$action")
@@ -83,6 +86,7 @@ class DeAddictVpnService : VpnService() {
         durationMs: Long,
         intensity: BlockIntensity,
     ) {
+        synchronized(this) { isStopping = false }
         val now = Instant.now()
         val endsAt = now.plusMillis(durationMs)
         val active = JammerState.Active(
@@ -122,10 +126,15 @@ class DeAddictVpnService : VpnService() {
                 if (capped2 <= Duration.ZERO) break
                 delay(capped2.inWholeMilliseconds)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Expected on stop; don't log as error.
+            throw e
         } catch (t: Throwable) {
             Log.w(TAG, "Jammer loop error", t)
         } finally {
-            stopSession()
+            withContext(Dispatchers.Main) {
+                stopSession()
+            }
         }
     }
 
@@ -166,7 +175,7 @@ class DeAddictVpnService : VpnService() {
 
         try {
             tunnel = builder.establish()
-            Log.d(TAG, "Tunnel UP (blocking ${blockedPackages.size} apps)")
+            Log.d(TAG, "Tunnel UP")
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to establish tunnel", t)
         }
@@ -181,6 +190,16 @@ class DeAddictVpnService : VpnService() {
     }
 
     private fun stopSession() {
+        if (Thread.currentThread() != android.os.Looper.getMainLooper().thread) {
+            scope.launch(Dispatchers.Main) { stopSession() }
+            return
+        }
+
+        synchronized(this) {
+            if (isStopping) return
+            isStopping = true
+        }
+
         Log.d(TAG, "stopSession")
         jammerJob?.cancel()
         jammerJob = null

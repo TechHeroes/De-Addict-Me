@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#0E5A5A"
+        android:pathData="M12,3c-4.97,0 -9,4.03 -9,9s4.03,9 9,9s9,-4.03 9,-9c0,-0.46 -0.04,-0.92 -0.1,-1.36c-1.27,1.4 -3.08,2.27 -5.09,2.27c-3.76,0 -6.81,-3.05 -6.81,-6.81c0,-2.01 0.87,-3.82 2.27,-5.09C12.92,3.04 12.46,3 12,3z"/>
+    <path
+        android:fillColor="#E0A458"
+        android:pathData="M19,3L13,5V11L19,13L25,11V5L19,3Z"
+        android:visibility="invisible"/> <!-- Logic for shield overlay if needed -->
+    <path
+        android:fillColor="#E0A458"
+        android:pathData="M21,11.5L21,5.5L16,3.5L11,5.5L11,11.5C11,14.6 13.1,17.5 16,18.3C18.9,17.5 21,14.6 21,11.5Z"/>
+</vector>
