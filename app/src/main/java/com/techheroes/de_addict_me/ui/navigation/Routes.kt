@@ -5,4 +5,5 @@ object Routes {
     const val HOME = "home"
     const val APP_PICKER = "apps"
     const val ACTIVE = "active"
+    const val SCHEDULES = "schedules"
 }

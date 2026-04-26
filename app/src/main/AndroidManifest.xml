@@ -18,6 +18,9 @@
     <!-- Re-arm scheduled sessions after reboot (used in Phase 2; declared early) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Schedule exact alarms for focus windows -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
         android:name=".DeAddictApp"
         android:allowBackup="true"
@@ -57,6 +60,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Personal digital-wellbeing tool that intermittently disrupts user-selected apps' connectivity during user-defined focus and sleep windows. The user explicitly starts each session and selects which apps to disrupt." />
         </service>
+
+        <receiver
+            android:name=".service.blocker.ScheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

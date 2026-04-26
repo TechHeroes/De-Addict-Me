@@ -44,6 +44,7 @@ import com.techheroes.de_addict_me.service.blocker.DeAddictVpnService
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onOpenAppPicker: () -> Unit,
+    onOpenSchedules: () -> Unit,
     onSessionActive: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -169,6 +170,18 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        // ---- Scheduled Focus ----
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Schedules",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            TextButton(onClick = onOpenSchedules) {
+                Text("Manage automatic schedules")
+            }
         }
 
         Spacer(Modifier.height(8.dp))
