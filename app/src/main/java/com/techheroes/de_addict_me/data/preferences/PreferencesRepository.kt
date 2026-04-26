@@ -8,9 +8,11 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.techheroes.de_addict_me.domain.model.BlockIntensity
 import com.techheroes.de_addict_me.domain.model.FocusDuration
+import com.techheroes.de_addict_me.domain.model.FocusSchedule
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,6 +31,7 @@ class PreferencesRepository @Inject constructor(
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val LAST_DURATION = stringPreferencesKey("last_duration")
         val LAST_INTENSITY = stringPreferencesKey("last_intensity")
+        val SCHEDULES = stringPreferencesKey("schedules")
     }
 
     val selectedPackages: Flow<Set<String>> =
@@ -49,6 +52,13 @@ class PreferencesRepository @Inject constructor(
                 ?: BlockIntensity.DEFAULT
         }
 
+    val schedules: Flow<List<FocusSchedule>> =
+        context.dataStore.data.map {
+            it[Keys.SCHEDULES]?.let { json ->
+                runCatching { Json.decodeFromString<List<FocusSchedule>>(json) }.getOrNull()
+            } ?: emptyList()
+        }
+
     suspend fun setSelectedPackages(packages: Set<String>) {
         context.dataStore.edit { it[Keys.SELECTED_PACKAGES] = packages }
     }
@@ -63,5 +73,9 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun setLastIntensity(intensity: BlockIntensity) {
         context.dataStore.edit { it[Keys.LAST_INTENSITY] = intensity.name }
+    }
+
+    suspend fun setSchedules(schedules: List<FocusSchedule>) {
+        context.dataStore.edit { it[Keys.SCHEDULES] = Json.encodeToString(schedules) }
     }
 }

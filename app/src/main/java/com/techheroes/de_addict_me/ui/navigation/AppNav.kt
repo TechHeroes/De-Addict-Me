@@ -15,6 +15,7 @@ import com.techheroes.de_addict_me.ui.screens.active.ActiveSessionScreen
 import com.techheroes.de_addict_me.ui.screens.apps.AppPickerScreen
 import com.techheroes.de_addict_me.ui.screens.home.HomeScreen
 import com.techheroes.de_addict_me.ui.screens.onboarding.OnboardingScreen
+import com.techheroes.de_addict_me.ui.screens.schedules.SchedulesScreen
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.first
 
@@ -50,6 +51,7 @@ fun AppNav() {
         composable(Routes.HOME) {
             HomeScreen(
                 onOpenAppPicker = { navController.navigate(Routes.APP_PICKER) },
+                onOpenSchedules = { navController.navigate(Routes.SCHEDULES) },
                 onSessionActive = {
                     navController.navigate(Routes.ACTIVE) {
                         popUpTo(Routes.HOME) { inclusive = false }
@@ -62,6 +64,11 @@ fun AppNav() {
             AppPickerScreen(
                 onDone = { navController.popBackStack() },
                 onCancel = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.SCHEDULES) {
+            SchedulesScreen(
+                onBack = { navController.popBackStack() }
             )
         }
         composable(Routes.ACTIVE) {
