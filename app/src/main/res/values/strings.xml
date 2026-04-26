@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">DeAddictMe</string>
+    <string name="notif_channel_focus">Focus session</string>
+    <string name="notif_session_active_title">Focus session active</string>
+    <string name="notif_session_remaining">%1$s remaining</string>
+    <string name="notif_session_stop">Stop</string>
+</resources>
